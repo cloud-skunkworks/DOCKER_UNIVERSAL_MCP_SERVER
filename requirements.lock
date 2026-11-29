@@ -4,8 +4,8 @@ attrs==26.1.0
 azure-core==1.41.0
 azure-identity==1.27.0
 azure-storage-blob==12.31.1
-boto3==1.43.123
-botocore==1.43.123
+boto3==1.44.9
+botocore==1.44.9
 certifi==2026.10.18
 cffi==2.1.1
 charset-normalizer==3.5.2
