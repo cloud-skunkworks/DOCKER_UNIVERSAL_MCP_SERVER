@@ -87,3 +87,20 @@ receipt, load/penetration/compliance reviews, image/action pinning and security
 scanning. Mocked cloud tests and in-memory telemetry tests do not close those gates.
 Version remains 0.2.0rc2 until release scope and outstanding promotion gates are
 satisfied; merging dependency updates does not itself certify production readiness.
+
+
+# Release readiness audit — 2026-12-19
+
+The current main baseline at `b2e4ab4866590c4f43000e9706b2d87ce0bfacc9` passed both Python 3.12 and 3.15 jobs in [run 46336867540](https://github.com/cloud-skunkworks/DOCKER_UNIVERSAL_MCP_SERVER/actions/runs/46336867540) on November 30. Dependency installation and consistency, tests/CALM, Docker startup, health and MCP retrieval smoke tests, cleanup, and report upload all passed. The downloadable reports are no longer listed; the job-step evidence remains. Both matrix jobs build the Python 3.15 container.
+
+| Live integration | Status | Scope |
+|---|---|---|
+| AWS IAM and S3 retrieval | **TBD** | Deferred; target environment and credentials not supplied |
+| Azure identity and Blob Storage retrieval | **TBD** | Deferred; target environment and credentials not supplied |
+| GCP IAM and Cloud Storage retrieval | **TBD** | Deferred; target environment and credentials not supplied |
+
+These are unexecuted, not failed, and are not immediate RC2/demo release blockers. Mocked adapter tests remain in CI. Live cloud certification is a separate production milestone; no cloud provider is certified by this audit. Real OTLP receipt, security scanning, image/action pinning, load, penetration and applicable compliance reviews retain their separate outstanding status.
+
+Five dependency PRs (#17, #19, #20, #21, #22) failed pinned installation because their direct requirements changed without corresponding lockfile updates. Keep the last passing baseline until candidate dependency changes pass both CI jobs. Resolve compatible transitive dependencies, not merely the direct pin. PR #14 previously passed but requires review against current main.
+
+This remediation branch proposes a synchronized Uvicorn 0.55.0 candidate (not yet validated), a pre-install direct-pin consistency check, and longer CI evidence retention. New CI results are required before merge. Do not promote the version or claim production readiness on the basis of this change.
