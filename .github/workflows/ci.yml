@@ -21,6 +21,11 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
           cache: pip
+      - name: Check manifest and lockfile before installation
+        id: preflight
+        run: |
+          python scripts/ci_checks.py preflight
+          if ($LASTEXITCODE -ne 0) { throw 'Manifest and lockfile mismatch' }
       - name: Install pinned dependencies
         id: install
         run: |
@@ -72,4 +77,4 @@ jobs:
           name: validation-python-${{ matrix.python }}
           path: reports/validation.txt
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 90
