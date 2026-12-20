@@ -82,8 +82,45 @@ The integrated changes must pass both CI matrix jobs before merge. Consult the
 PR checks for the exact tested SHA and container build evidence. Local Docker
 validation is unavailable in the editing environment.
 
-Still pending: live AWS/Azure/GCP identity and object retrieval, real OTLP collector
-receipt, load/penetration/compliance reviews, image/action pinning and security
-scanning. Mocked cloud tests and in-memory telemetry tests do not close those gates.
+Still pending at the November 12 review: real OTLP collector receipt,
+load/penetration/compliance reviews, image/action pinning and security scanning.
+Live AWS/Azure/GCP identity and object retrieval is now classified TBD (see the
+December 19 scope decision below). Mocked cloud tests and in-memory telemetry
+tests do not establish live integration readiness.
 Version remains 0.2.0rc2 until release scope and outstanding promotion gates are
 satisfied; merging dependency updates does not itself certify production readiness.
+
+
+# Release readiness audit — 2026-12-19
+
+Baseline: main commit `b2e4ab4866590c4f43000e9706b2d87ce0bfacc9`.
+[CI run 46336867540](https://github.com/cloud-skunkworks/DOCKER_UNIVERSAL_MCP_SERVER/actions/runs/46336867540)
+passed both Python 3.12 and 3.15 jobs on November 30, including pinned dependency
+installation, consistency, tests/architecture, Docker build, health and MCP
+retrieval smoke checks, cleanup and report upload. Both matrix jobs build the
+same Python 3.15 container. Downloadable text reports are no longer available;
+this is job/step evidence, not a new test execution.
+
+| Release check | Status |
+|---|---|
+| Live AWS IAM and object retrieval | **TBD** |
+| Live Azure identity and object retrieval | **TBD** |
+| Live GCP identity and object retrieval | **TBD** |
+| Real OTLP collector receipt | Outstanding |
+| Image digest pinning and security scanning | Outstanding |
+| Action SHA pinning | Proposed in this change; CI evidence pending |
+| Load, penetration and applicable compliance reviews | Outstanding |
+
+TBD means scope, target environment, credentials, test ownership and acceptance
+criteria have not been established. It is neither a failure nor a pass and is not
+an immediate RC/demo release blocker. Production claims for any live adapter
+require separate evidence and a scope decision before promotion. Existing mocked
+adapter coverage remains required. No cloud credentials are requested by CI.
+
+Dependency PRs #17, #19, #20, #21 and #22 failed installation on both Python
+versions because requirements.txt changed without matching lock constraints.
+The proposed CI change checks manifest/lock alignment before installation, groups
+related dependency updates, pins GitHub Actions to reviewed tag commit SHAs and
+extends validation report retention. Grouping does not regenerate the lockfile;
+resolve and test all affected transitive pins before merging any dependency PR.
+The proposed change itself is not validated until both new matrix jobs pass.

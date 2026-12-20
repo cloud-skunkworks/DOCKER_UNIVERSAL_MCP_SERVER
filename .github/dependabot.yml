@@ -4,6 +4,20 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      aws-sdk:
+        patterns:
+          - "boto3"
+          - "botocore"
+          - "s3transfer"
+      opentelemetry:
+        patterns:
+          - "opentelemetry-*"
+      google-cloud:
+        patterns:
+          - "google-cloud-*"
+          - "google-auth"
+          - "google-api-core"
   - package-ecosystem: docker
     directory: /
     schedule:

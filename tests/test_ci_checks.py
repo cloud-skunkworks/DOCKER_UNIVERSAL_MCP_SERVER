@@ -27,3 +27,16 @@ def test_incomplete_smoke_never_reports_pass(tmp_path, outcome):
 
 def test_success_report(tmp_path):
     assert checks.report({name: {"outcome": "success"} for name in checks.CHECKS}, tmp_path / "report.txt")
+
+
+def test_manifest_preflight_needs_no_installed_packages(tmp_path, monkeypatch):
+    (tmp_path / "requirements.txt").write_text("example-sdk==1.0\n")
+    (tmp_path / "requirements-dev.txt").write_text("-r requirements.txt\npytest==9.2.0\n")
+    (tmp_path / "requirements.lock").write_text("example-sdk==1.0\npytest==9.2.0\n")
+    def unexpected_version(name):
+        raise AssertionError(f"Preflight must not inspect installed packages: {name}")
+    monkeypatch.setattr(checks, "version", unexpected_version)
+    checks.check_pins(tmp_path, check_installed=False)
+    (tmp_path / "requirements.txt").write_text("example-sdk==2.0\n")
+    with pytest.raises(ValueError, match="lock=1.0"):
+        checks.check_pins(tmp_path, check_installed=False)
