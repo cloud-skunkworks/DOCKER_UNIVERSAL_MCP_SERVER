@@ -29,7 +29,7 @@ Serve a consistent read-only snapshot in a separate Datasette instance with revi
 | Writer failure and concurrency | An unavailable writer prevents an audited success response. Concurrent searches have distinct IDs. Replaying an event cannot duplicate it. |
 | Reviewer access | Authorized viewer finds the transaction; anonymous access and writes through the viewer are denied. Record a sanitized sample timeline. |
 
-Run the implementation checks on Python 3.12 and 3.15 and the existing container smoke path. Record commit SHA, CI run links and fixture scope in [VALIDATION.md](VALIDATION.md). All feature checks above are proposed. Live AWS, Azure and GCP validation and actual OTLP collector receipt remain TBD.
+Run the implementation checks on Python 3.12 and 3.15 and the existing container smoke path. Record commit SHA, CI run links and fixture scope in [VALIDATION.md](VALIDATION.md). All feature checks above are proposed. Use a local corpus, SQLite, Datasette, mocked cloud adapters and an in-memory span exporter for pilot acceptance. To control costs, defer live AWS, Azure and GCP connections and external OTLP collector validation to a future phase (date TBD). These checks are outside the pilot merge criteria. Record their status as deferred when reporting coverage.
 
 ## References
 
