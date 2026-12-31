@@ -13,7 +13,7 @@ import sys
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
-CHECKS = ("install", "dependencies", "tests", "build", "health", "retrieval", "cleanup")
+CHECKS = ("preflight", "install", "dependencies", "tests", "build", "health", "retrieval", "cleanup")
 
 
 def pins(path):
@@ -32,14 +32,19 @@ def pins(path):
     return result
 
 
-def check_pins(root):
+def check_pins(root, *, installed=True):
     locked = pins(root / "requirements.lock")
     for filename in ("requirements.txt", "requirements-dev.txt"):
         for name, expected in pins(root / filename).items():
             if locked.get(name) != expected:
                 raise ValueError(f"{name}: {filename}={expected}, lock={locked.get(name)}")
-            if version(name) != expected:
+            if installed and version(name) != expected:
                 raise ValueError(f"{name}: installed={version(name)}, expected={expected}")
+
+
+def preflight():
+    check_pins(ROOT, installed=False)
+    print("PASS: direct runtime and development pins match lockfile constraints")
 
 
 def dependencies():
@@ -85,8 +90,9 @@ def report(steps, destination):
              f"Requirements lock SHA256: {sha256((ROOT / 'requirements.lock').read_bytes()).hexdigest()}",
              "", *[f"{name}: {status}" for name, status in results.items()],
              "", f"Overall: {'PASS' if passed else 'NOT PASSED'}",
-             "Scope: pinned dependency consistency, tests/CALM, Docker build, health and MCP retrieval.",
-             "Not a vulnerability audit or production approval. Live cloud retrieval, OTLP receipt,",
+             "Scope: preflight, pinned dependency consistency, tests/CALM, Docker build, health and MCP retrieval.",
+             "Not a vulnerability audit or production approval. Live AWS/Azure/GCP retrieval: TBD (deferred).",
+             "OTLP receipt,",
              "security/compliance/load reviews and image/action pinning remain separate gates."]
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text("\n".join(lines) + "\n")
@@ -96,11 +102,13 @@ def report(steps, destination):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("check", choices=("dependencies", "health", "retrieval", "report"))
+    parser.add_argument("check", choices=("preflight", "dependencies", "health", "retrieval", "report"))
     parser.add_argument("--base-url", default="http://127.0.0.1:8000")
     parser.add_argument("--output", type=Path, default=ROOT / "reports/validation.txt")
     args = parser.parse_args()
-    if args.check == "dependencies":
+    if args.check == "preflight":
+        preflight()
+    elif args.check == "dependencies":
         dependencies()
     elif args.check == "health":
         health(args.base_url)
